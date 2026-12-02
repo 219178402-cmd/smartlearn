@@ -6,6 +6,7 @@ import Register from "./Register";
 import AdminPortal from "./AdminPortal";
 import StudentLearning from "./StudentLearning";
 import StudentProfile from "./StudentProfile";
+import StudentAttendance from "./StudentAttendance";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -19,7 +20,7 @@ function App() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [showID, setShowID] = useState(false);
 
-  // Load student information
+  // Load student profile
 
   useEffect(() => {
     if (role !== "student" || !user?.id) return;
@@ -38,7 +39,6 @@ function App() {
           .single();
 
         if (error) throw error;
-
         if (!active) return;
 
         setProfile(data);
@@ -48,10 +48,7 @@ function App() {
           const { data: image, error: imageError } =
             await supabase.storage
               .from("profile-pictures")
-              .createSignedUrl(
-                data.profile_picture,
-                3600
-              );
+              .createSignedUrl(data.profile_picture, 3600);
 
           if (imageError) throw imageError;
 
@@ -59,15 +56,10 @@ function App() {
             setPicture(image.signedUrl);
           }
         }
-
       } catch (error) {
-        if (active) {
-          setMessage(error.message);
-        }
+        if (active) setMessage(error.message);
       } finally {
-        if (active) {
-          setProfileLoading(false);
-        }
+        if (active) setProfileLoading(false);
       }
     }
 
@@ -76,10 +68,9 @@ function App() {
     return () => {
       active = false;
     };
-
   }, [role, user?.id]);
 
-  // Login
+  // Account login
 
   function handleLogin(accountRole, accountUser) {
     setProfile(null);
@@ -93,7 +84,7 @@ function App() {
     setProfileLoading(accountRole === "student");
   }
 
-  // Logout
+  // Account logout
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
@@ -113,19 +104,22 @@ function App() {
     setMessage("");
   }
 
-  // Update dashboard after profile picture changes
+  // Update student profile
 
   function handleProfileUpdate(updatedProfile, imageURL) {
     setProfile(updatedProfile);
     setPicture(imageURL);
   }
 
+  // Protect student ID number on screen
+
   function maskID(value) {
     if (!value) return "Not available";
 
-    return "•".repeat(
-      Math.max(0, value.length - 4)
-    ) + value.slice(-4);
+    return (
+      "•".repeat(Math.max(0, value.length - 4)) +
+      value.slice(-4)
+    );
   }
 
   const buttonStyle = {
@@ -195,6 +189,7 @@ function App() {
 
     const studentTabs = [
       ["dashboard", "Dashboard"],
+      ["attendance", "My Attendance"],
       ["learning", "My Learning"],
       ["assessments", "My Assessments"],
       ["results", "My Results"],
@@ -202,6 +197,13 @@ function App() {
     ];
 
     const dashboardCards = [
+      {
+        id: "attendance",
+        title: "My Attendance",
+        description:
+          "Sign in, sign out and view your attendance history.",
+        icon: "📅"
+      },
       {
         id: "learning",
         title: "My Learning",
@@ -242,7 +244,7 @@ function App() {
         }}
       >
 
-        {/* Website header */}
+        {/* Header */}
 
         <header
           style={{
@@ -338,14 +340,10 @@ function App() {
                 gap: "30px"
               }}
             >
-
               {profileLoading ? (
                 <p>Loading student information...</p>
               ) : profile ? (
                 <>
-
-                  {/* Student profile picture */}
-
                   <div>
                     {picture ? (
                       <img
@@ -381,14 +379,11 @@ function App() {
                     )}
                   </div>
 
-                  {/* Student personal information */}
-
                   <div>
                     <small>Welcome back</small>
 
                     <h1 style={{ margin: "10px 0" }}>
-                      {profile.first_name}{" "}
-                      {profile.surname}
+                      {profile.first_name} {profile.surname}
                     </h1>
 
                     <p>
@@ -429,8 +424,7 @@ function App() {
                         textTransform: "capitalize"
                       }}
                     >
-                      Account Status:{" "}
-                      {profile.approval_status}
+                      Account Status: {profile.approval_status}
                     </p>
 
                     <button
@@ -464,10 +458,8 @@ function App() {
               }}
             >
               {dashboardCards.map(card => (
-                <div
-                  key={card.id}
-                  style={cardStyle}
-                >
+                <div key={card.id} style={cardStyle}>
+
                   <div style={{ fontSize: "35px" }}>
                     {card.icon}
                   </div>
@@ -493,6 +485,12 @@ function App() {
           </main>
         )}
 
+        {/* Attendance page */}
+
+        {studentTab === "attendance" && (
+          <StudentAttendance user={user} />
+        )}
+
         {/* Learning page */}
 
         {studentTab === "learning" && (
@@ -506,9 +504,7 @@ function App() {
             <h2>My Assessments</h2>
 
             <div style={cardStyle}>
-              <p>
-                Assessment functionality is coming soon.
-              </p>
+              <p>Assessment functionality is coming soon.</p>
             </div>
           </main>
         )}
@@ -520,14 +516,12 @@ function App() {
             <h2>My Results</h2>
 
             <div style={cardStyle}>
-              <p>
-                Your assessment results will appear here.
-              </p>
+              <p>Your assessment results will appear here.</p>
             </div>
           </main>
         )}
 
-        {/* Student profile page */}
+        {/* Profile page */}
 
         {studentTab === "profile" && (
           <StudentProfile
