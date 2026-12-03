@@ -1,24 +1,24 @@
 
 import { useState, useEffect } from "react";
-
 import AdminDashboard from "./AdminDashboard";
 import ModuleManagement from "./ModuleManagement";
 import LearningMaterials from "./LearningMaterials";
 import AdminAttendance from "./AdminAttendance";
 import AdminProgress from "./AdminProgress";
 import AdminAssessments from "./AdminAssessments";
-
+import AdminContracts from "./AdminContracts";
+import AdminDocuments from "./AdminDocuments";
 import "./App.css";
 
 const adminTabs = [
   {
     id: "students",
-    label: "Student Management",
+    label: "Students",
     icon: "👥",
   },
   {
     id: "modules",
-    label: "Module Management",
+    label: "Modules",
     icon: "📚",
   },
   {
@@ -41,21 +41,21 @@ const adminTabs = [
     label: "Assessments",
     icon: "📝",
   },
+  {
+    id: "contracts",
+    label: "Documents & Contracts",
+    icon: "📁",
+  },
 ];
 
 function AdminPortal({ user, onLogout }) {
-
   const [activeTab, setActiveTab] =
     useState("students");
 
   const [sidebarOpen, setSidebarOpen] =
     useState(false);
 
-  const currentTab = adminTabs.find(
-    (tab) => tab.id === activeTab
-  );
-
-  // NAVIGATION
+  // NAVIGATE BETWEEN ADMIN PAGES
 
   function navigateTo(tab) {
     setActiveTab(tab);
@@ -67,7 +67,7 @@ function AdminPortal({ user, onLogout }) {
     });
   }
 
-  // CLOSE MOBILE SIDEBAR
+  // CLOSE SIDEBAR USING ESCAPE
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -89,37 +89,57 @@ function AdminPortal({ user, onLogout }) {
     };
   }, []);
 
+  const currentTab = adminTabs.find(
+    (tab) => tab.id === activeTab
+  );
+
   return (
     <div className="app-layout">
 
-      {/* MOBILE OVERLAY */}
+      {/* MOBILE SIDEBAR OVERLAY */}
 
-      {sidebarOpen && (
-        <div
-          className="sidebar-overlay open"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <div
+        className={
+          sidebarOpen
+            ? "sidebar-overlay open"
+            : "sidebar-overlay"
+        }
+        onClick={() => setSidebarOpen(false)}
+      />
 
-      {/* ADMIN SIDEBAR */}
+      {/* ADMINISTRATOR SIDEBAR */}
 
       <aside
         id="admin-sidebar"
         className={
-          `sidebar ${sidebarOpen ? "open" : ""}`
+          sidebarOpen
+            ? "sidebar open"
+            : "sidebar"
         }
       >
 
-        {/* BRAND */}
+        {/* BRANDING */}
 
         <div className="sidebar-brand">
+          <div
+            style={{
+              fontSize: "30px",
+              marginBottom: "8px",
+            }}
+          >
+            🎓
+          </div>
+
           <h2>SmartLearn</h2>
+
           <p>NEMISA Administration</p>
 
           <button
             className="mobile-menu-button"
             aria-label="Close navigation"
-            onClick={() => setSidebarOpen(false)}
+            onClick={() =>
+              setSidebarOpen(false)
+            }
           >
             ✕
           </button>
@@ -129,7 +149,7 @@ function AdminPortal({ user, onLogout }) {
           ADMINISTRATION
         </div>
 
-        {/* NAVIGATION MENU */}
+        {/* NAVIGATION */}
 
         <nav
           className="sidebar-nav"
@@ -139,20 +159,21 @@ function AdminPortal({ user, onLogout }) {
             <button
               key={tab.id}
               className={
-                `nav-button ${
-                  activeTab === tab.id
-                    ? "active"
-                    : ""
-                }`
+                activeTab === tab.id
+                  ? "nav-button active"
+                  : "nav-button"
               }
               aria-current={
                 activeTab === tab.id
                   ? "page"
                   : undefined
               }
-              onClick={() => navigateTo(tab.id)}
+              onClick={() =>
+                navigateTo(tab.id)
+              }
             >
               <span>{tab.icon}</span>
+
               <span>{tab.label}</span>
             </button>
           ))}
@@ -161,23 +182,49 @@ function AdminPortal({ user, onLogout }) {
         {/* SIDEBAR FOOTER */}
 
         <div className="sidebar-footer">
-          <p>Administrator Portal</p>
+
+          <div
+            style={{
+              padding: "12px",
+              marginBottom: "12px",
+              background:
+                "rgba(255,255,255,0.06)",
+              borderRadius: "10px",
+            }}
+          >
+            <strong>Administrator</strong>
+
+            <p
+              style={{
+                fontSize: "12px",
+                opacity: 0.7,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {user?.email ||
+                "SmartLearn Management"}
+            </p>
+          </div>
 
           <button
             className="nav-button"
             onClick={onLogout}
+            style={{
+              color: "#fca5a5",
+            }}
           >
-            🚪 Logout
+            <span>🚪</span>
+            <span>Logout</span>
           </button>
-        </div>
 
+        </div>
       </aside>
 
-      {/* MAIN ADMIN CONTENT */}
+      {/* MAIN CONTENT */}
 
       <main className="main-content">
 
-        {/* TOP NAVIGATION BAR */}
+        {/* TOP NAVIGATION */}
 
         <header className="topbar">
 
@@ -186,31 +233,40 @@ function AdminPortal({ user, onLogout }) {
               display: "flex",
               alignItems: "center",
               gap: "12px",
+              minWidth: 0,
             }}
           >
-
             <button
               className="mobile-menu-button"
               aria-label="Open navigation"
               aria-controls="admin-sidebar"
               aria-expanded={sidebarOpen}
               onClick={() =>
-                setSidebarOpen(!sidebarOpen)
+                setSidebarOpen(true)
               }
             >
               ☰
             </button>
 
             <div>
-              <h3 style={{ margin: 0 }}>
-                {currentTab?.label}
-              </h3>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "20px",
+                }}
+              >
+                {currentTab?.label ||
+                  "Administration"}
+              </h2>
 
-              <small style={{ color: "#64748b" }}>
-                SmartLearn Administration
+              <small
+                style={{
+                  color: "#64748b",
+                }}
+              >
+                SmartLearn Management Portal
               </small>
             </div>
-
           </div>
 
           {/* ADMIN PROFILE */}
@@ -224,81 +280,72 @@ function AdminPortal({ user, onLogout }) {
           >
             <div
               style={{
-                background: "#1e40af",
-                color: "white",
+                width: "42px",
+                height: "42px",
                 borderRadius: "50%",
-                width: "40px",
-                height: "40px",
-                display: "grid",
-                placeItems: "center",
+                background: "#1e40af",
+                color: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
                 fontWeight: "bold",
+                flexShrink: 0,
               }}
             >
               A
             </div>
-
-            <strong>Admin</strong>
           </div>
 
         </header>
 
-        {/* ADMIN PAGES */}
+        {/* ADMINISTRATOR PAGES */}
 
         <div className="page-content">
-
-          {/* STUDENT MANAGEMENT */}
 
           {activeTab === "students" && (
             <AdminDashboard user={user} />
           )}
 
-          {/* MODULE MANAGEMENT */}
-
           {activeTab === "modules" && (
-            <ModuleManagement user={user} />
+            <ModuleManagement />
           )}
-
-          {/* LEARNING MATERIALS */}
 
           {activeTab === "materials" && (
-            <LearningMaterials user={user} />
+            <LearningMaterials />
           )}
-
-          {/* ATTENDANCE */}
 
           {activeTab === "attendance" && (
-            <AdminAttendance user={user} />
+            <AdminAttendance />
           )}
-
-          {/* STUDENT PROGRESS */}
 
           {activeTab === "progress" && (
             <AdminProgress />
           )}
 
-          {/* ASSESSMENT MANAGEMENT */}
-
           {activeTab === "assessments" && (
             <AdminAssessments />
           )}
 
-          {/* FOOTER */}
-
-          <footer className="app-footer">
-            <p>
-              SmartLearn | NEMISA Administration
-            </p>
-
-            <small>
-              © {new Date().getFullYear()} SmartLearn.
-              All rights reserved.
-            </small>
-          </footer>
+          {activeTab === "contracts" && (
+            <AdminContracts />
+          )}
 
         </div>
 
-      </main>
+        {/* FOOTER */}
 
+        <footer className="app-footer">
+          <p>
+            © {new Date().getFullYear()} SmartLearn
+            | NEMISA Administration Portal
+          </p>
+
+          <small>
+            Learnership Management System
+          </small>
+        </footer>
+
+      </main>
     </div>
   );
 }

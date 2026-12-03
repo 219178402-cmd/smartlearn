@@ -8,6 +8,7 @@ import AdminPortal from "./AdminPortal";
 import StudentLearning from "./StudentLearning";
 import StudentProfile from "./StudentProfile";
 import StudentAttendance from "./StudentAttendance";
+import StudentContracts from "./StudentContracts";
 
 import "./App.css";
 
@@ -17,6 +18,7 @@ const studentTabs = [
   { id: "learning", label: "My Learning", icon: "📚" },
   { id: "assessments", label: "My Assessments", icon: "📝" },
   { id: "results", label: "My Results", icon: "📊" },
+  { id: "contracts", label: "Documents & Contracts", icon: "📁" },
   { id: "profile", label: "My Profile", icon: "👤" },
 ];
 
@@ -48,6 +50,13 @@ const quickAccess = [
     icon: "📊",
     description: "View your released assessment results.",
     color: "#7c3aed",
+  },
+  {
+    id: "contracts",
+    title: "Documents & Contracts",
+    icon: "📁",
+    description: "Access your assigned learnership agreements and supporting documents.",
+    color: "#1e40af",
   },
   {
     id: "profile",
@@ -940,6 +949,12 @@ const [progressLoading, setProgressLoading] =
                     appear here.
                   </p>
                 </section>
+              )}
+
+              {/* DOCUMENTS & CONTRACTS */}
+
+              {studentTab === "contracts" && (
+                <StudentContracts user={user} />
               )}
 
               {/* PROFILE */}
