@@ -8,6 +8,7 @@ import AdminProgress from "./AdminProgress";
 import AdminAssessments from "./AdminAssessments";
 import AdminContracts from "./AdminContracts";
 import AdminDocuments from "./AdminDocuments";
+import AdminBanking from "./AdminBanking";
 import "./App.css";
 
 const adminTabs = [
@@ -46,6 +47,16 @@ const adminTabs = [
     label: "Documents & Contracts",
     icon: "📁",
   },
+  {
+    id: "documents",
+    label: "Document Verification",
+    icon: "📄",
+  },
+  {
+    id: "banking",
+    label: "Banking Details",
+    icon: "🏦",
+  },
 ];
 
 function AdminPortal({ user, onLogout }) {
@@ -55,7 +66,7 @@ function AdminPortal({ user, onLogout }) {
   const [sidebarOpen, setSidebarOpen] =
     useState(false);
 
-  // NAVIGATE BETWEEN ADMIN PAGES
+  // NAVIGATION
 
   function navigateTo(tab) {
     setActiveTab(tab);
@@ -116,11 +127,19 @@ function AdminPortal({ user, onLogout }) {
             ? "sidebar open"
             : "sidebar"
         }
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          overflowY: "auto",
+        }}
       >
 
         {/* BRANDING */}
 
-        <div className="sidebar-brand">
+        <div
+          className="sidebar-brand"
+          style={{ flexShrink: 0 }}
+        >
           <div
             style={{
               fontSize: "30px",
@@ -145,7 +164,10 @@ function AdminPortal({ user, onLogout }) {
           </button>
         </div>
 
-        <div className="sidebar-label">
+        <div
+          className="sidebar-label"
+          style={{ flexShrink: 0 }}
+        >
           ADMINISTRATION
         </div>
 
@@ -154,6 +176,10 @@ function AdminPortal({ user, onLogout }) {
         <nav
           className="sidebar-nav"
           aria-label="Administrator navigation"
+          style={{
+            flex: "1 0 auto",
+            overflow: "visible",
+          }}
         >
           {adminTabs.map((tab) => (
             <button
@@ -171,6 +197,10 @@ function AdminPortal({ user, onLogout }) {
               onClick={() =>
                 navigateTo(tab.id)
               }
+              style={{
+                flexShrink: 0,
+                whiteSpace: "normal",
+              }}
             >
               <span>{tab.icon}</span>
 
@@ -181,7 +211,10 @@ function AdminPortal({ user, onLogout }) {
 
         {/* SIDEBAR FOOTER */}
 
-        <div className="sidebar-footer">
+        <div
+          className="sidebar-footer"
+          style={{ flexShrink: 0 }}
+        >
 
           <div
             style={{
@@ -328,6 +361,14 @@ function AdminPortal({ user, onLogout }) {
 
           {activeTab === "contracts" && (
             <AdminContracts />
+          )}
+
+          {activeTab === "documents" && (
+            <AdminDocuments />
+          )}
+
+          {activeTab === "banking" && (
+            <AdminBanking />
           )}
 
         </div>
