@@ -1,193 +1,257 @@
 
 import { useState, useEffect } from "react";
+
 import AdminDashboard from "./AdminDashboard";
 import ModuleManagement from "./ModuleManagement";
 import LearningMaterials from "./LearningMaterials";
 import AdminAttendance from "./AdminAttendance";
 import AdminProgress from "./AdminProgress";
 import AdminAssessments from "./AdminAssessments";
+import AdminMarking from "./AdminMarking";
 import AdminContracts from "./AdminContracts";
 import AdminDocuments from "./AdminDocuments";
 import AdminBanking from "./AdminBanking";
+
 import "./App.css";
 
 const adminTabs = [
+
   {
     id: "students",
-    label: "Students",
-    icon: "👥",
+    label: "Student Management",
+    icon: "👥"
   },
+
   {
     id: "modules",
-    label: "Modules",
-    icon: "📚",
+    label: "Module Management",
+    icon: "📚"
   },
+
   {
     id: "materials",
     label: "Learning Materials",
-    icon: "📖",
+    icon: "📖"
   },
+
   {
     id: "attendance",
-    label: "Attendance",
-    icon: "📅",
+    label: "Attendance Management",
+    icon: "📅"
   },
+
   {
     id: "progress",
     label: "Student Progress",
-    icon: "📊",
+    icon: "📈"
   },
+
   {
     id: "assessments",
-    label: "Assessments",
-    icon: "📝",
+    label: "Assessment Management",
+    icon: "📝"
   },
+
+  {
+    id: "marking",
+    label: "Assessment Marking",
+    icon: "✍️"
+  },
+
   {
     id: "contracts",
     label: "Documents & Contracts",
-    icon: "📁",
+    icon: "📁"
   },
+
   {
     id: "documents",
     label: "Document Verification",
-    icon: "📄",
+    icon: "📄"
   },
+
   {
     id: "banking",
     label: "Banking Details",
-    icon: "🏦",
-  },
+    icon: "🏦"
+  }
+
 ];
 
-function AdminPortal({ user, onLogout }) {
+export default function AdminPortal({
+  user,
+  onLogout
+}) {
+
   const [activeTab, setActiveTab] =
     useState("students");
 
   const [sidebarOpen, setSidebarOpen] =
     useState(false);
 
+
+  // ==========================================
   // NAVIGATION
+  // ==========================================
 
   function navigateTo(tab) {
+
     setActiveTab(tab);
+
     setSidebarOpen(false);
 
     window.scrollTo({
       top: 0,
-      behavior: "instant",
+      behavior: "auto"
     });
+
   }
 
-  // CLOSE SIDEBAR USING ESCAPE
+
+  // ==========================================
+  // CLOSE MOBILE SIDEBAR
+  // ==========================================
 
   useEffect(() => {
-    function handleKeyDown(event) {
+
+    function handleEscape(event) {
+
       if (event.key === "Escape") {
+
         setSidebarOpen(false);
+
       }
+
     }
 
     window.addEventListener(
       "keydown",
-      handleKeyDown
+      handleEscape
     );
 
     return () => {
+
       window.removeEventListener(
         "keydown",
-        handleKeyDown
+        handleEscape
       );
+
     };
+
   }, []);
 
+
+  // ==========================================
+  // CURRENT PAGE TITLE
+  // ==========================================
+
   const currentTab = adminTabs.find(
-    (tab) => tab.id === activeTab
+
+    tab => tab.id === activeTab
+
   );
 
+
+  // ==========================================
+  // ADMINISTRATOR PORTAL
+  // ==========================================
+
   return (
+
     <div className="app-layout">
+
 
       {/* MOBILE SIDEBAR OVERLAY */}
 
       <div
         className={
-          sidebarOpen
-            ? "sidebar-overlay open"
-            : "sidebar-overlay"
+          `sidebar-overlay ${
+            sidebarOpen ? "open" : ""
+          }`
         }
         onClick={() => setSidebarOpen(false)}
       />
+
 
       {/* ADMINISTRATOR SIDEBAR */}
 
       <aside
         id="admin-sidebar"
         className={
-          sidebarOpen
-            ? "sidebar open"
-            : "sidebar"
+          `sidebar ${
+            sidebarOpen ? "open" : ""
+          }`
         }
         style={{
           display: "flex",
           flexDirection: "column",
-          overflowY: "auto",
+          overflowY: "auto"
         }}
       >
+
 
         {/* BRANDING */}
 
         <div
           className="sidebar-brand"
-          style={{ flexShrink: 0 }}
+          style={{
+            flexShrink: 0
+          }}
         >
-          <div
-            style={{
-              fontSize: "30px",
-              marginBottom: "8px",
-            }}
-          >
-            🎓
-          </div>
 
-          <h2>SmartLearn</h2>
+          <h1>🎓 SmartLearn</h1>
+
+          <p>Administrator Portal</p>
 
           <p>NEMISA Administration</p>
 
           <button
             className="mobile-menu-button"
             aria-label="Close navigation"
-            onClick={() =>
-              setSidebarOpen(false)
-            }
+            onClick={() => setSidebarOpen(false)}
           >
-            ✕
+
+            ×
+
           </button>
+
         </div>
+
+
+        {/* NAVIGATION LABEL */}
 
         <div
           className="sidebar-label"
-          style={{ flexShrink: 0 }}
+          style={{
+            flexShrink: 0
+          }}
         >
-          ADMINISTRATION
+
+          ADMINISTRATOR WORKSPACE
+
         </div>
 
-        {/* NAVIGATION */}
+
+        {/* NAVIGATION BUTTONS */}
 
         <nav
           className="sidebar-nav"
-          aria-label="Administrator navigation"
           style={{
             flex: "1 0 auto",
-            overflow: "visible",
+            overflow: "visible"
           }}
         >
-          {adminTabs.map((tab) => (
+
+          {adminTabs.map(tab => (
+
             <button
               key={tab.id}
               className={
-                activeTab === tab.id
-                  ? "nav-button active"
-                  : "nav-button"
+                `nav-button ${
+                  activeTab === tab.id
+                    ? "active"
+                    : ""
+                }`
               }
               aria-current={
                 activeTab === tab.id
@@ -199,196 +263,282 @@ function AdminPortal({ user, onLogout }) {
               }
               style={{
                 flexShrink: 0,
-                whiteSpace: "normal",
+                whiteSpace: "normal"
               }}
             >
-              <span>{tab.icon}</span>
 
-              <span>{tab.label}</span>
+              <span aria-hidden="true">
+
+                {tab.icon}
+
+              </span>
+
+              {tab.label}
+
             </button>
+
           ))}
+
         </nav>
+
 
         {/* SIDEBAR FOOTER */}
 
         <div
           className="sidebar-footer"
-          style={{ flexShrink: 0 }}
+          style={{
+            flexShrink: 0
+          }}
         >
 
-          <div
-            style={{
-              padding: "12px",
-              marginBottom: "12px",
-              background:
-                "rgba(255,255,255,0.06)",
-              borderRadius: "10px",
-            }}
-          >
-            <strong>Administrator</strong>
+          <p>Signed in as Administrator</p>
 
-            <p
-              style={{
-                fontSize: "12px",
-                opacity: 0.7,
-                overflowWrap: "anywhere",
-              }}
-            >
-              {user?.email ||
-                "SmartLearn Management"}
-            </p>
-          </div>
+          <p style={{
+            fontSize: "12px",
+            overflowWrap: "anywhere"
+          }}>
+
+            {user?.email}
+
+          </p>
 
           <button
-            className="nav-button"
-            onClick={onLogout}
+            className="btn btn-danger"
             style={{
-              color: "#fca5a5",
+              width: "100%"
             }}
+            onClick={onLogout}
           >
-            <span>🚪</span>
-            <span>Logout</span>
+
+            Logout
+
           </button>
 
+          <p>Powered by SmartLearn</p>
+
         </div>
+
       </aside>
 
-      {/* MAIN CONTENT */}
 
-      <main className="main-content">
+      {/* MAIN ADMINISTRATOR WORKSPACE */}
+
+      <div className="main-content">
+
 
         {/* TOP NAVIGATION */}
 
         <header className="topbar">
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              minWidth: 0,
-            }}
-          >
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px"
+          }}>
+
             <button
               className="mobile-menu-button"
               aria-label="Open navigation"
-              aria-controls="admin-sidebar"
               aria-expanded={sidebarOpen}
+              aria-controls="admin-sidebar"
               onClick={() =>
-                setSidebarOpen(true)
+                setSidebarOpen(!sidebarOpen)
               }
             >
+
               ☰
+
             </button>
 
             <div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "20px",
-                }}
-              >
+
+              <h2>
+
                 {currentTab?.label ||
-                  "Administration"}
+                  "Administrator Dashboard"}
+
               </h2>
 
-              <small
-                style={{
-                  color: "#64748b",
-                }}
-              >
-                SmartLearn Management Portal
+              <small style={{
+                color: "#64748b"
+              }}>
+
+                SmartLearn Administration
+
               </small>
+
             </div>
+
           </div>
 
-          {/* ADMIN PROFILE */}
 
-          <div
-            style={{
+          {/* ADMINISTRATOR PROFILE */}
+
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px"
+          }}>
+
+            <div style={{
+              width: "42px",
+              height: "42px",
+              borderRadius: "50%",
+              background: "#1e40af",
+              color: "#ffffff",
               display: "flex",
               alignItems: "center",
-              gap: "10px",
-            }}
-          >
-            <div
-              style={{
-                width: "42px",
-                height: "42px",
-                borderRadius: "50%",
-                background: "#1e40af",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: "bold",
-                flexShrink: 0,
-              }}
-            >
+              justifyContent: "center",
+              fontWeight: "bold"
+            }}>
+
               A
+
             </div>
+
+            <div>
+
+              <strong>Administrator</strong>
+
+              <div style={{
+                color: "#64748b",
+                fontSize: "12px"
+              }}>
+
+                Management Portal
+
+              </div>
+
+            </div>
+
           </div>
 
         </header>
 
-        {/* ADMINISTRATOR PAGES */}
 
-        <div className="page-content">
+        {/* =====================================
+            ADMINISTRATOR PAGE CONTENT
+        ===================================== */}
+
+        <main className="page-content">
+
+
+          {/* STUDENT MANAGEMENT */}
 
           {activeTab === "students" && (
-            <AdminDashboard user={user} />
+
+            <AdminDashboard />
+
           )}
+
+
+          {/* MODULE MANAGEMENT */}
 
           {activeTab === "modules" && (
+
             <ModuleManagement />
+
           )}
+
+
+          {/* LEARNING MATERIALS */}
 
           {activeTab === "materials" && (
+
             <LearningMaterials />
+
           )}
+
+
+          {/* ATTENDANCE MANAGEMENT */}
 
           {activeTab === "attendance" && (
+
             <AdminAttendance />
+
           )}
+
+
+          {/* STUDENT PROGRESS */}
 
           {activeTab === "progress" && (
+
             <AdminProgress />
+
           )}
+
+
+          {/* ASSESSMENT MANAGEMENT */}
 
           {activeTab === "assessments" && (
+
             <AdminAssessments />
+
           )}
+
+
+          {/* ASSESSMENT MARKING */}
+
+          {activeTab === "marking" && (
+
+            <AdminMarking />
+
+          )}
+
+
+          {/* DOCUMENTS AND CONTRACTS */}
 
           {activeTab === "contracts" && (
+
             <AdminContracts />
+
           )}
+
+
+          {/* DOCUMENT VERIFICATION */}
 
           {activeTab === "documents" && (
+
             <AdminDocuments />
+
           )}
+
+
+          {/* BANKING DETAILS */}
 
           {activeTab === "banking" && (
+
             <AdminBanking />
+
           )}
 
-        </div>
+        </main>
 
-        {/* FOOTER */}
+
+        {/* ADMINISTRATOR FOOTER */}
 
         <footer className="app-footer">
+
           <p>
-            © {new Date().getFullYear()} SmartLearn
-            | NEMISA Administration Portal
+
+            NEMISA | SmartLearn Administrator Portal
+
           </p>
 
-          <small>
-            Learnership Management System
-          </small>
+          <p>
+
+            © {new Date().getFullYear()} SmartLearn.
+
+            All rights reserved.
+
+          </p>
+
         </footer>
 
-      </main>
-    </div>
-  );
-}
+      </div>
 
-export default AdminPortal;
+    </div>
+
+  );
+
+}

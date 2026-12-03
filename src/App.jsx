@@ -5,12 +5,19 @@ import { supabase } from "./supabaseClient";
 import Login from "./Login";
 import Register from "./Register";
 import AdminPortal from "./AdminPortal";
+
 import StudentLearning from "./StudentLearning";
 import StudentProfile from "./StudentProfile";
 import StudentAttendance from "./StudentAttendance";
 import StudentContracts from "./StudentContracts";
+import StudentAssessments from "./StudentAssessments";
+import StudentResults from "./StudentResults";
 
 import "./App.css";
+
+// ==========================================
+// STUDENT NAVIGATION
+// ==========================================
 
 const studentTabs = [
   { id: "dashboard", label: "Dashboard", icon: "🏠" },
@@ -22,50 +29,58 @@ const studentTabs = [
   { id: "profile", label: "My Profile", icon: "👤" },
 ];
 
+// ==========================================
+// DASHBOARD QUICK ACCESS
+// ==========================================
+
 const quickAccess = [
   {
     id: "attendance",
     title: "My Attendance",
     icon: "📅",
-    description: "Sign in, sign out and view your attendance records.",
+    description: "Sign in, sign out and view attendance.",
     color: "#0d9488",
   },
   {
     id: "learning",
     title: "My Learning",
     icon: "📚",
-    description: "Access your modules, lessons and practical activities.",
+    description: "Access modules and learning materials.",
     color: "#2563eb",
   },
   {
     id: "assessments",
     title: "My Assessments",
     icon: "📝",
-    description: "Access your programme assessments.",
+    description: "Complete your programme assessments.",
     color: "#b45309",
   },
   {
     id: "results",
     title: "My Results",
     icon: "📊",
-    description: "View your released assessment results.",
+    description: "View released marks and feedback.",
     color: "#7c3aed",
   },
   {
     id: "contracts",
     title: "Documents & Contracts",
     icon: "📁",
-    description: "Access your assigned learnership agreements and supporting documents.",
+    description: "Access contracts and documents.",
     color: "#1e40af",
   },
   {
     id: "profile",
     title: "My Profile",
     icon: "👤",
-    description: "Manage your personal information and profile picture.",
+    description: "Manage your personal information.",
     color: "#475569",
   },
 ];
+
+// ==========================================
+// DAILY MOTIVATIONAL QUOTE
+// ==========================================
 
 function getDailyQuote(quotes) {
   if (!Array.isArray(quotes) || quotes.length === 0) {
@@ -93,7 +108,12 @@ function getDailyQuote(quotes) {
   return quotes[dayNumber % quotes.length];
 }
 
+// ==========================================
+// MAIN APPLICATION
+// ==========================================
+
 function App() {
+
   const [page, setPage] = useState("login");
   const [role, setRole] = useState(null);
   const [user, setUser] = useState(null);
@@ -110,18 +130,17 @@ function App() {
 
   const [moduleCount, setModuleCount] = useState(null);
   const [dailyQuote, setDailyQuote] = useState("");
-const [monthlyCompleted, setMonthlyCompleted] =
-  useState(null);
 
-const [progressError, setProgressError] =
-  useState("");
+  const [monthlyCompleted, setMonthlyCompleted] = useState(null);
+  const [progressError, setProgressError] = useState("");
+  const [progressLoading, setProgressLoading] = useState(false);
 
-const [progressLoading, setProgressLoading] =
-  useState(false);
-
-  // LOAD LIVE MONTHLY LESSON PROGRESS
+  // ==========================================
+  // LOAD MONTHLY LEARNING PROGRESS
+  // ==========================================
 
   useEffect(() => {
+
     if (
       role !== "student" ||
       !user?.id ||
@@ -133,11 +152,13 @@ const [progressLoading, setProgressLoading] =
     let active = true;
 
     async function loadMonthlyProgress() {
+
       setProgressLoading(true);
       setProgressError("");
       setMonthlyCompleted(null);
 
       try {
+
         const { data, error } = await supabase.rpc(
           "get_monthly_lesson_progress"
         );
@@ -147,17 +168,22 @@ const [progressLoading, setProgressLoading] =
         if (active) {
           setMonthlyCompleted(Number(data));
         }
+
       } catch (error) {
+
         if (active) {
           setMonthlyCompleted(null);
           setProgressError(
             "Unable to load monthly progress."
           );
         }
+
       } finally {
+
         if (active) {
           setProgressLoading(false);
         }
+
       }
     }
 
@@ -172,44 +198,58 @@ const [progressLoading, setProgressLoading] =
       active = false;
       clearInterval(timer);
     };
+
   }, [role, user?.id, studentTab]);
 
+  // ==========================================
   // LOAD STUDENT INFORMATION
+  // ==========================================
 
   useEffect(() => {
+
     if (role !== "student" || !user?.id) return;
 
     let active = true;
 
     async function loadDashboard() {
+
       setLoading(true);
       setMessage("");
 
       try {
-        const { data: student, error: studentError } =
-          await supabase
-            .from("students")
-            .select("*")
-            .eq("id", user.id)
-            .single();
+
+        const {
+          data: student,
+          error: studentError
+        } = await supabase
+          .from("students")
+          .select("*")
+          .eq("id", user.id)
+          .single();
 
         if (studentError) throw studentError;
 
         if (student.approval_status !== "approved") {
-          throw new Error("Your student account is not approved.");
+          throw new Error(
+            "Your student account is not approved."
+          );
         }
 
         if (!active) return;
 
         setProfile(student);
 
-        const { data: programmeData, error: programmeError } =
-          await supabase
-            .from("programmes")
-            .select("*")
-            .eq("name", student.programme)
-            .eq("active", true)
-            .single();
+        // LOAD PROGRAMME
+
+        const {
+          data: programmeData,
+          error: programmeError
+        } = await supabase
+          .from("programmes")
+          .select("*")
+          .eq("name", student.programme)
+          .eq("active", true)
+          .single();
 
         if (programmeError) throw programmeError;
 
@@ -217,15 +257,19 @@ const [progressLoading, setProgressLoading] =
 
         setProgramme(programmeData);
 
-        const { count, error: moduleError } =
-          await supabase
-            .from("modules")
-            .select("id", {
-              count: "exact",
-              head: true,
-            })
-            .eq("programme_id", programmeData.id)
-            .eq("published", true);
+        // COUNT PUBLISHED MODULES
+
+        const {
+          count,
+          error: moduleError
+        } = await supabase
+          .from("modules")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .eq("programme_id", programmeData.id)
+          .eq("published", true);
 
         if (moduleError) throw moduleError;
 
@@ -233,27 +277,38 @@ const [progressLoading, setProgressLoading] =
 
         setModuleCount(count);
 
+        // LOAD PROFILE PICTURE
+
         if (student.profile_picture) {
-          const { data: image, error: imageError } =
-            await supabase.storage
-              .from("profile-pictures")
-              .createSignedUrl(
-                student.profile_picture,
-                3600
-              );
+
+          const {
+            data: image,
+            error: imageError
+          } = await supabase.storage
+            .from("profile-pictures")
+            .createSignedUrl(
+              student.profile_picture,
+              3600
+            );
 
           if (!imageError && active) {
             setPicture(image.signedUrl);
           }
+
         }
+
       } catch (error) {
+
         if (active) {
           setMessage(error.message);
         }
+
       } finally {
+
         if (active) {
           setLoading(false);
         }
+
       }
     }
 
@@ -262,44 +317,70 @@ const [progressLoading, setProgressLoading] =
     return () => {
       active = false;
     };
+
   }, [role, user?.id]);
 
+  // ==========================================
   // DAILY MOTIVATIONAL QUOTES
+  // ==========================================
 
   useEffect(() => {
+
     if (!programme) return;
 
     function updateQuote() {
+
       setDailyQuote(
-        getDailyQuote(programme.motivational_quotes)
+        getDailyQuote(
+          programme.motivational_quotes
+        )
       );
+
     }
 
     updateQuote();
 
-    const timer = setInterval(updateQuote, 60000);
+    const timer = setInterval(
+      updateQuote,
+      60000
+    );
 
     return () => clearInterval(timer);
+
   }, [programme]);
 
+  // ==========================================
   // MOBILE MENU
+  // ==========================================
 
   useEffect(() => {
+
     function handleEscape(event) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
       }
     }
 
-    window.addEventListener("keydown", handleEscape);
+    window.addEventListener(
+      "keydown",
+      handleEscape
+    );
 
-    return () =>
-      window.removeEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+
   }, []);
 
+  // ==========================================
   // LOGIN
+  // ==========================================
 
   function handleLogin(accountRole, accountUser) {
+
     setProfile(null);
     setPicture("");
     setProgramme(null);
@@ -308,20 +389,27 @@ const [progressLoading, setProgressLoading] =
 
     setRole(accountRole);
     setUser(accountUser);
+
     setPage("dashboard");
     setStudentTab("dashboard");
     setSidebarOpen(false);
     setMessage("");
+
     setLoading(accountRole === "student");
   }
 
+  // ==========================================
   // LOGOUT
+  // ==========================================
 
   async function handleLogout() {
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      setMessage("Unable to sign out. Please try again.");
+      setMessage(
+        "Unable to sign out. Please try again."
+      );
       return;
     }
 
@@ -332,55 +420,83 @@ const [progressLoading, setProgressLoading] =
     setPicture("");
     setModuleCount(null);
     setDailyQuote("");
+
     setPage("login");
     setStudentTab("dashboard");
     setSidebarOpen(false);
     setMessage("");
   }
 
-  function handleProfileUpdate(updatedProfile, imageURL) {
+  // ==========================================
+  // UPDATE STUDENT PROFILE
+  // ==========================================
+
+  function handleProfileUpdate(
+    updatedProfile,
+    imageURL
+  ) {
     setProfile(updatedProfile);
     setPicture(imageURL);
   }
 
+  // ==========================================
+  // STUDENT NAVIGATION
+  // ==========================================
+
   function navigateTo(tab) {
+
     setStudentTab(tab);
     setSidebarOpen(false);
-    window.scrollTo({ top: 0 });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "auto"
+    });
   }
 
+  // ==========================================
   // REGISTRATION PAGE
+  // ==========================================
 
   if (page === "register") {
+
     return (
       <div>
-        <div
-          style={{
-            maxWidth: "550px",
-            margin: "20px auto",
-            padding: "15px",
-          }}
-        >
+
+        <div style={{
+          maxWidth: "550px",
+          margin: "20px auto",
+          padding: "15px",
+        }}>
+
           <button
             className="btn btn-primary"
             onClick={() => setPage("login")}
           >
             Back to Login
           </button>
+
         </div>
 
         <Register />
+
       </div>
     );
   }
 
+  // ==========================================
   // ADMINISTRATOR PORTAL
+  // ==========================================
 
   if (page === "dashboard" && role === "admin") {
+
     return (
       <>
         {message && (
-          <p role="alert" style={{ color: "#dc2626" }}>
+          <p
+            role="alert"
+            style={{ color: "#dc2626" }}
+          >
             {message}
           </p>
         )}
@@ -393,19 +509,26 @@ const [progressLoading, setProgressLoading] =
     );
   }
 
+  // ==========================================
   // STUDENT PORTAL
+  // ==========================================
 
   if (page === "dashboard" && role === "student") {
+
     const programmeName =
       programme?.display_name ||
       profile?.programme ||
       "Learning Programme";
 
     const provider =
-      programme?.training_provider || "Training Provider";
+      programme?.training_provider ||
+      "Training Provider";
 
-    const target = programme?.monthly_lesson_target;
-    const duration = programme?.duration_months;
+    const target =
+      programme?.monthly_lesson_target;
+
+    const duration =
+      programme?.duration_months;
 
     const stipend =
       programme?.monthly_stipend != null
@@ -417,24 +540,30 @@ const [progressLoading, setProgressLoading] =
         : "Not configured";
 
     const statistics = [
+
       {
         icon: "📅",
         label: "Programme Duration",
-        value: duration ? `${duration} Months` : "—",
+        value: duration
+          ? `${duration} Months`
+          : "—",
         color: "#2563eb",
       },
+
       {
         icon: "💰",
         label: "Monthly Stipend",
         value: stipend,
         color: "#15803d",
       },
+
       {
         icon: "📚",
         label: "Monthly Lesson Target",
         value: target ?? "—",
         color: "#7c3aed",
       },
+
       {
         icon: "🎯",
         label: "Annual Lesson Target",
@@ -443,37 +572,48 @@ const [progressLoading, setProgressLoading] =
           : "—",
         color: "#0d9488",
       },
+
       {
         icon: "📖",
         label: "Available Modules",
         value: moduleCount ?? "—",
         color: "#1e40af",
       },
+
     ];
 
     return (
+
       <div className="app-layout">
 
         {/* MOBILE OVERLAY */}
 
         <div
           className={
-            `sidebar-overlay ${sidebarOpen ? "open" : ""}`
+            `sidebar-overlay ${
+              sidebarOpen ? "open" : ""
+            }`
           }
           onClick={() => setSidebarOpen(false)}
         />
 
-        {/* SIDEBAR */}
+        {/* STUDENT SIDEBAR */}
 
         <aside
           id="student-sidebar"
           className={
-            `sidebar ${sidebarOpen ? "open" : ""}`
+            `sidebar ${
+              sidebarOpen ? "open" : ""
+            }`
           }
         >
+
           <div className="sidebar-brand">
+
             <h1>🎓 SmartLearn</h1>
+
             <p>Learning Management System</p>
+
             <p>{provider}</p>
 
             <button
@@ -483,6 +623,7 @@ const [progressLoading, setProgressLoading] =
             >
               ×
             </button>
+
           </div>
 
           <div className="sidebar-label">
@@ -490,27 +631,50 @@ const [progressLoading, setProgressLoading] =
           </div>
 
           <nav className="sidebar-nav">
+
             {studentTabs.map((tab) => (
+
               <button
                 key={tab.id}
                 className={
                   `nav-button ${
-                    studentTab === tab.id ? "active" : ""
+                    studentTab === tab.id
+                      ? "active"
+                      : ""
                   }`
                 }
                 aria-current={
-                  studentTab === tab.id ? "page" : undefined
+                  studentTab === tab.id
+                    ? "page"
+                    : undefined
                 }
                 onClick={() => navigateTo(tab.id)}
               >
-                <span aria-hidden="true">{tab.icon}</span>
+
+                <span aria-hidden="true">
+                  {tab.icon}
+                </span>
+
                 {tab.label}
+
               </button>
+
             ))}
+
           </nav>
 
           <div className="sidebar-footer">
-            <p>Training Provider: {provider}</p>
+
+            <p>
+              Training Provider: {provider}
+            </p>
+
+            <p style={{
+              fontSize: "12px",
+              overflowWrap: "anywhere"
+            }}>
+              {user?.email}
+            </p>
 
             <button
               className="btn btn-danger"
@@ -521,7 +685,9 @@ const [progressLoading, setProgressLoading] =
             </button>
 
             <p>Powered by SmartLearn</p>
+
           </div>
+
         </aside>
 
         {/* MAIN WORKSPACE */}
@@ -531,13 +697,13 @@ const [progressLoading, setProgressLoading] =
           {/* TOP NAVIGATION */}
 
           <header className="topbar">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}
-            >
+
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+            }}>
+
               <button
                 className="mobile-menu-button"
                 aria-label="Open navigation"
@@ -551,6 +717,7 @@ const [progressLoading, setProgressLoading] =
               </button>
 
               <div>
+
                 <h2>
                   {
                     studentTabs.find(
@@ -559,11 +726,17 @@ const [progressLoading, setProgressLoading] =
                   }
                 </h2>
 
-                <small style={{ color: "#64748b" }}>
+                <small style={{
+                  color: "#64748b"
+                }}>
                   {programmeName}
                 </small>
+
               </div>
+
             </div>
+
+            {/* STUDENT PROFILE BUTTON */}
 
             <button
               onClick={() => navigateTo("profile")}
@@ -574,7 +747,9 @@ const [progressLoading, setProgressLoading] =
                 gap: "10px",
               }}
             >
+
               {picture ? (
+
                 <img
                   src={picture}
                   alt="Student profile"
@@ -586,105 +761,154 @@ const [progressLoading, setProgressLoading] =
                     objectFit: "cover",
                   }}
                 />
+
               ) : (
-                <span
-                  style={{
-                    background: "#1e40af",
-                    color: "white",
-                    width: "40px",
-                    height: "40px",
-                    borderRadius: "50%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {profile?.first_name?.charAt(0) || "S"}
-                  {profile?.surname?.charAt(0)}
-                </span>
+
+                <div style={{
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "50%",
+                  background: "#1e40af",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: "bold",
+                }}>
+                  {
+                    profile?.first_name
+                      ?.charAt(0)
+                      ?.toUpperCase() || "S"
+                  }
+                </div>
+
               )}
 
-              <span>{profile?.first_name || "Student"}</span>
+              <div>
+
+                <strong>
+                  {profile?.first_name || "Student"}
+                </strong>
+
+                <div style={{
+                  fontSize: "12px",
+                  color: "#64748b"
+                }}>
+                  My Profile
+                </div>
+
+              </div>
+
             </button>
+
           </header>
 
+          {/* ERROR MESSAGE */}
+
           {message && (
+
             <div
               role="alert"
               className="card"
               style={{
+                margin: "20px",
+                background: "#fee2e2",
                 color: "#dc2626",
-                margin: "15px",
               }}
             >
               {message}
             </div>
+
           )}
 
+          {/* LOADING AND APPROVAL */}
+
           {loading ? (
+
             <main className="page-content">
+
               <div className="card">
                 Loading your student information...
               </div>
+
             </main>
+
           ) : profile?.approval_status !== "approved" ? (
+
             <main className="page-content">
+
               <div className="card">
                 Your approved student profile is unavailable.
                 Please contact the administrator.
               </div>
+
             </main>
+
           ) : (
+
             <main className="page-content">
 
-              {/* DASHBOARD */}
+              {/* =====================================
+                  STUDENT DASHBOARD
+              ===================================== */}
 
               {studentTab === "dashboard" && (
+
                 <>
 
-                  {/* WELCOME BANNER */}
-
                   <section className="welcome-banner">
+
                     <div className="welcome-label">
                       Your professional journey starts here
                     </div>
 
                     <h1>
-                      Welcome, {profile.first_name}{" "}
+                      Welcome, {profile.first_name}
+                      {" "}
                       {profile.surname}!
                     </h1>
 
                     <h3>{programmeName}</h3>
 
-                    <p>Training Provider: {provider}</p>
+                    <p>
+                      Training Provider: {provider}
+                    </p>
 
                     <span className="status status-approved">
                       Approved Student
                     </span>
 
-                    <p style={{ whiteSpace: "pre-line" }}>
+                    <p style={{
+                      whiteSpace: "pre-line"
+                    }}>
                       {programme?.welcome_message ||
                         "Welcome to your learning journey."}
                     </p>
 
                     <div className="motivation-quote">
+
                       <small>DAILY MOTIVATION</small>
 
                       <div>
                         “{dailyQuote ||
                           "Every lesson is an opportunity to grow."}”
                       </div>
+
                     </div>
+
                   </section>
 
-                  {/* STATISTICS */}
+                  {/* PROGRAMME STATISTICS */}
 
                   <section className="dashboard-grid">
+
                     {statistics.map((item) => (
+
                       <article
                         className="stat-card"
                         key={item.label}
                       >
+
                         <div
                           className="stat-icon"
                           style={{ color: item.color }}
@@ -692,200 +916,225 @@ const [progressLoading, setProgressLoading] =
                           {item.icon}
                         </div>
 
-                        <h2 style={{ color: item.color }}>
+                        <h2 style={{
+                          color: item.color
+                        }}>
                           {item.value}
                         </h2>
 
                         <p>{item.label}</p>
+
                       </article>
+
                     ))}
+
                   </section>
 
-                  
-{/* MONTHLY PROGRESS */}
+                  {/* MONTHLY LEARNING PROGRESS */}
 
-<section
-  className="card"
-  style={{ marginBottom: "24px" }}
->
-  <h2>Monthly Learning Progress</h2>
+                  <section
+                    className="card"
+                    style={{ marginBottom: "24px" }}
+                  >
 
-  <p style={{ color: "#64748b" }}>
-    Complete your monthly learning target and
-    remain consistent throughout your learnership.
-  </p>
+                    <h2>Monthly Learning Progress</h2>
 
-  {progressLoading ? (
-    <p>Loading your progress...</p>
-  ) : progressError ? (
-    <p style={{ color: "#dc2626" }}>
-      {progressError}
-    </p>
-  ) : monthlyCompleted === null || !(target > 0) ? (
-    <p>Monthly progress is unavailable.</p>
-  ) : (
-    <>
-      <div className="dashboard-grid">
+                    <p style={{
+                      color: "#64748b"
+                    }}>
+                      Complete your monthly learning target
+                      and remain consistent throughout your
+                      learnership.
+                    </p>
 
-        <div className="stat-card">
-          <div className="stat-icon">✅</div>
+                    {progressLoading ? (
 
-          <h2 style={{ color: "#15803d" }}>
-            {monthlyCompleted}
-          </h2>
+                      <p>Loading your progress...</p>
 
-          <p>Lessons Completed</p>
-        </div>
+                    ) : progressError ? (
 
-        <div className="stat-card">
-          <div className="stat-icon">📚</div>
+                      <p style={{
+                        color: "#dc2626"
+                      }}>
+                        {progressError}
+                      </p>
 
-          <h2>
-            {Math.max(
-              target - monthlyCompleted,
-              0
-            )}
-          </h2>
+                    ) : monthlyCompleted === null ||
+                      !(target > 0) ? (
 
-          <p>Lessons Remaining</p>
-        </div>
+                      <p>
+                        Monthly progress is unavailable.
+                      </p>
 
-        <div className="stat-card">
-          <div className="stat-icon">🎯</div>
+                    ) : (
 
-          <h2 style={{ color: "#7c3aed" }}>
-            {target}
-          </h2>
+                      <>
 
-          <p>Monthly Target</p>
-        </div>
+                        <div className="dashboard-grid">
 
-        <div className="stat-card">
-          <div className="stat-icon">📈</div>
+                          <div className="stat-card">
+                            <div className="stat-icon">✅</div>
+                            <h2 style={{ color: "#15803d" }}>
+                              {monthlyCompleted}
+                            </h2>
+                            <p>Lessons Completed</p>
+                          </div>
 
-          <h2 style={{ color: "#0d9488" }}>
-            {Math.round(
-              (monthlyCompleted / target) * 100
-            )}%
-          </h2>
+                          <div className="stat-card">
+                            <div className="stat-icon">📚</div>
+                            <h2>
+                              {Math.max(
+                                target - monthlyCompleted,
+                                0
+                              )}
+                            </h2>
+                            <p>Lessons Remaining</p>
+                          </div>
 
-          <p>Target Achievement</p>
-        </div>
+                          <div className="stat-card">
+                            <div className="stat-icon">🎯</div>
+                            <h2 style={{ color: "#7c3aed" }}>
+                              {target}
+                            </h2>
+                            <p>Monthly Target</p>
+                          </div>
 
-      </div>
+                          <div className="stat-card">
+                            <div className="stat-icon">📈</div>
+                            <h2 style={{ color: "#0d9488" }}>
+                              {Math.round(
+                                (monthlyCompleted / target) * 100
+                              )}%
+                            </h2>
+                            <p>Target Achievement</p>
+                          </div>
 
-      <h3>
-        {monthlyCompleted} / {target} Lessons
-      </h3>
+                        </div>
 
-      <div
-        className="progress-track"
-        role="progressbar"
-        aria-label="Monthly learning progress"
-        aria-valuemin={0}
-        aria-valuemax={target}
-        aria-valuenow={
-          Math.min(monthlyCompleted, target)
-        }
-      >
-        <div
-          className={
-            "progress-fill " +
-            (
-              monthlyCompleted >= target
-                ? "progress-green"
-                : monthlyCompleted / target >= 2 / 3
-                ? "progress-blue"
-                : monthlyCompleted / target >= 1 / 3
-                ? "progress-orange"
-                : "progress-red"
-            )
-          }
-          style={{
-            width: `${
-              Math.min(
-                (monthlyCompleted / target) * 100,
-                100
-              )
-            }%`,
-          }}
-        />
-      </div>
+                        <h3>
+                          {monthlyCompleted} / {target} Lessons
+                        </h3>
 
-      <p
-        style={{
-          fontWeight: "bold",
-          color:
-            monthlyCompleted >= target
-              ? "#15803d"
-              : "#475569",
-        }}
-      >
-        {monthlyCompleted >= target
-          ? "Congratulations! You have achieved your monthly learning target."
-          : `You have ${
-              target - monthlyCompleted
-            } lessons remaining this month.`}
-      </p>
+                        <div
+                          className="progress-track"
+                          role="progressbar"
+                          aria-label="Monthly learning progress"
+                          aria-valuemin={0}
+                          aria-valuemax={target}
+                          aria-valuenow={
+                            Math.min(monthlyCompleted, target)
+                          }
+                        >
 
-      <p style={{ color: "#64748b" }}>
-        Reporting month:{" "}
-        {new Intl.DateTimeFormat("en-ZA", {
-          month: "long",
-          year: "numeric",
-          timeZone: "Africa/Johannesburg",
-        }).format(new Date())}
-      </p>
+                          <div
+                            className={
+                              "progress-fill " +
+                              (
+                                monthlyCompleted >= target
+                                  ? "progress-green"
+                                  : monthlyCompleted / target >= 2 / 3
+                                    ? "progress-blue"
+                                    : monthlyCompleted / target >= 1 / 3
+                                      ? "progress-orange"
+                                      : "progress-red"
+                              )
+                            }
+                            style={{
+                              width: `${
+                                Math.min(
+                                  (monthlyCompleted / target) * 100,
+                                  100
+                                )
+                              }%`,
+                            }}
+                          />
 
-      <button
-        className="btn btn-primary"
-        onClick={() => navigateTo("learning")}
-      >
-        Continue Learning →
-      </button>
-    </>
-  )}
-</section>
+                        </div>
 
+                        <p style={{
+                          fontWeight: "bold",
+                          color:
+                            monthlyCompleted >= target
+                              ? "#15803d"
+                              : "#475569",
+                        }}>
+
+                          {monthlyCompleted >= target
+                            ? "Congratulations! You have achieved your monthly learning target."
+                            : `You have ${
+                                target - monthlyCompleted
+                              } lessons remaining this month.`}
+
+                        </p>
+
+                        <p style={{
+                          color: "#64748b"
+                        }}>
+                          Reporting month:{" "}
+                          {new Intl.DateTimeFormat("en-ZA", {
+                            month: "long",
+                            year: "numeric",
+                            timeZone: "Africa/Johannesburg",
+                          }).format(new Date())}
+                        </p>
+
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => navigateTo("learning")}
+                        >
+                          Continue Learning →
+                        </button>
+
+                      </>
+
+                    )}
+
+                  </section>
 
                   {/* PROGRAMME DESCRIPTION */}
 
                   <section className="programme-description">
+
                     <h2>About Your Learnership</h2>
 
                     <p>
                       {programme?.description ||
                         "Programme information is unavailable."}
                     </p>
+
                   </section>
 
                   {/* PROGRAMME INSTRUCTIONS */}
 
                   <section className="instruction-box">
+
                     <h3>⚠ Programme Instructions</h3>
 
                     <p>
                       {programme?.programme_instruction ||
                         "Contact your administrator for instructions."}
                     </p>
+
                   </section>
 
-                  {/* QUICK ACCESS CARDS */}
+                  {/* QUICK ACCESS */}
 
                   <h2>Quick Access</h2>
 
                   <section className="dashboard-grid">
+
                     {quickAccess.map((item) => (
+
                       <article
                         className="card"
                         key={item.id}
                         style={{
-                          borderTop:
-                            `4px solid ${item.color}`,
+                          borderTop: `4px solid ${item.color}`,
                           display: "flex",
                           flexDirection: "column",
                         }}
                       >
+
                         <div style={{ fontSize: "32px" }}>
                           {item.icon}
                         </div>
@@ -910,54 +1159,60 @@ const [progressLoading, setProgressLoading] =
                         >
                           Open
                         </button>
+
                       </article>
+
                     ))}
+
                   </section>
+
                 </>
+
               )}
 
-              {/* ATTENDANCE */}
+              {/* =====================================
+                  STUDENT ATTENDANCE
+              ===================================== */}
 
               {studentTab === "attendance" && (
                 <StudentAttendance user={user} />
               )}
 
-              {/* LEARNING */}
+              {/* =====================================
+                  STUDENT LEARNING
+              ===================================== */}
 
               {studentTab === "learning" && (
                 <StudentLearning user={user} />
               )}
 
-              {/* ASSESSMENTS */}
+              {/* =====================================
+                  STUDENT ASSESSMENTS
+              ===================================== */}
 
               {studentTab === "assessments" && (
-                <section className="card">
-                  <h2>My Assessments</h2>
-                  <p>
-                    Assessment functionality is coming soon.
-                  </p>
-                </section>
+                <StudentAssessments />
               )}
 
-              {/* RESULTS */}
+              {/* =====================================
+                  STUDENT RESULTS
+              ===================================== */}
 
               {studentTab === "results" && (
-                <section className="card">
-                  <h2>My Results</h2>
-                  <p>
-                    Your released assessment results will
-                    appear here.
-                  </p>
-                </section>
+                <StudentResults />
               )}
 
-              {/* DOCUMENTS & CONTRACTS */}
+              {/* =====================================
+                  DOCUMENTS AND CONTRACTS
+              ===================================== */}
 
               {studentTab === "contracts" && (
                 <StudentContracts user={user} />
               )}
 
-              {/* PROFILE */}
+              {/* =====================================
+                  STUDENT PROFILE
+              ===================================== */}
 
               {studentTab === "profile" && (
                 <StudentProfile
@@ -965,12 +1220,15 @@ const [progressLoading, setProgressLoading] =
                   onProfileUpdate={handleProfileUpdate}
                 />
               )}
+
             </main>
+
           )}
 
           {/* FOOTER */}
 
           <footer className="app-footer">
+
             <p>
               {provider} | {programmeName}
             </p>
@@ -979,13 +1237,19 @@ const [progressLoading, setProgressLoading] =
               © {new Date().getFullYear()} SmartLearn.
               All rights reserved.
             </p>
+
           </footer>
+
         </div>
+
       </div>
+
     );
   }
 
+  // ==========================================
   // DEFAULT LOGIN PAGE
+  // ==========================================
 
   return (
     <Login
@@ -993,6 +1257,7 @@ const [progressLoading, setProgressLoading] =
       onRegister={() => setPage("register")}
     />
   );
+
 }
 
 export default App;
